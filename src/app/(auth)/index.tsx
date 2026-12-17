@@ -1,8 +1,37 @@
+import { useState, useEffect } from 'react';
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator} from "react-native";
+import { getCurrentUser } from 'aws-amplify/auth'
 
 export default function Index() {
   const router = useRouter();
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const user = await getCurrentUser();
+        if (user) {
+          // User is already logged in → skip to home screen
+          router.replace('/home');
+        }
+      } catch {
+        // No active session → stay on welcome screen
+      } finally {
+        setChecking(false);
+      }
+    };
+
+    checkSession();
+  }, [router]);
+
+  if (checking) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
